@@ -49,7 +49,7 @@ The workflow:
 4. marks the new universal version as featured; and
 5. synchronizes the Modrinth project page with the current README and wiki URL.
 
-The repository secret `MODRINTH_TOKEN` must contain a Modrinth token with permission to publish TickScope. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; both publishing paths are designed to be safe to rerun.
+The repository secret `RELEASE_TOKEN` authenticates GitHub release creation as Gabe Zimbric, and `MODRINTH_TOKEN` must contain a Modrinth token with permission to publish TickScope. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; both publishing paths are designed to be safe to rerun.
 
 Before tagging, update `pom.xml`, user-facing release notes, compatibility data when necessary, and the release table above. Push the main branch and wait for CI before pushing the tag.
 
