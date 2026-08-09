@@ -36,6 +36,22 @@ Releases are also smoke-tested on the oldest and newest supported Paper versions
 
 Release jars are available from [GitHub](https://github.com/gzimbric/TickScope/releases/latest) and [Modrinth](https://modrinth.com/plugin/tickscope).
 
+## Release automation
+
+Pushing a semantic version tag such as `v1.3.0` starts the release workflow. The tag must exactly match the version in `pom.xml`.
+
+The workflow:
+
+1. builds and runs the test suite on Java 17;
+2. creates the GitHub release with the jar and a SHA-256 checksum;
+3. publishes the same jar and release notes to Modrinth;
+4. marks the new universal version as featured; and
+5. synchronizes the Modrinth project page with the current README and wiki URL.
+
+The repository secret `MODRINTH_TOKEN` must contain a Modrinth token with permission to publish TickScope. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; both publishing paths are designed to be safe to rerun.
+
+Before tagging, update `pom.xml`, user-facing release notes, compatibility data when necessary, and the release table above. Push the main branch and wait for CI before pushing the tag.
+
 ## Project support
 
 - [Bug reports](https://github.com/gzimbric/TickScope/issues/new?template=bug_report.yml)

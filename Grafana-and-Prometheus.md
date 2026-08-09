@@ -1,5 +1,13 @@
 # Grafana and Prometheus
 
+## Starter Grafana dashboard
+
+![TickScope Grafana dashboard showing players, TPS, MSPT percentiles, and heap use](https://raw.githubusercontent.com/gzimbric/TickScope/main/assets/grafana/dashboard-preview.png)
+
+[Download the dashboard JSON](https://raw.githubusercontent.com/gzimbric/TickScope/main/assets/grafana/tickscope-dashboard.json), then in Grafana select **Dashboards → New → Import** and upload the file. Choose the Prometheus data source containing TickScope metrics when prompted.
+
+The dashboard contains 22 panels covering tick performance, CPU, memory, garbage collection, worlds, players, events, and TickScope's own collection cost. Its **Server** selector is populated from the `server` label and supports one backend or an entire Paper network.
+
 ## Prometheus on the same host
 
 ```yaml

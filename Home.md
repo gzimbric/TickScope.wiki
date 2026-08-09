@@ -25,6 +25,7 @@ If Minecraft runs in Docker, read the [Docker installation notes](Installation#r
 - [Configuration](Configuration) — every setting, bearer authentication, commands
 - [Metrics reference](Metrics) — metric names, labels, semantics, PromQL notes
 - [Grafana and Prometheus](Grafana-and-Prometheus) — scrape and remote-write examples
+- [Metric stability](Metric-Stability) — compatibility guarantees for names, labels, and semantics
 - [Design and privacy](Design-and-Privacy) — architecture, performance, security model
 - [Troubleshooting](Troubleshooting) — compatibility, missing series, lag diagnosis
 - [Development and releases](Development-and-Releases) — building, testing, releases, support
@@ -36,5 +37,6 @@ If Minecraft runs in Docker, read the [Docker installation notes](Installation#r
 - [Modrinth](https://modrinth.com/plugin/tickscope)
 - [Bug reports](https://github.com/gzimbric/TickScope/issues/new?template=bug_report.yml)
 - [Questions and discussions](https://github.com/gzimbric/TickScope/discussions)
+- [Private security reports](https://github.com/gzimbric/TickScope/security/advisories/new)
 
 TickScope is GPL-3.0-or-later and maintained by [Gabe Zimbric](https://github.com/gzimbric).

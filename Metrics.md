@@ -2,6 +2,8 @@
 
 TickScope uses Prometheus text exposition format 0.0.4. Every series carries a `server` label populated from `server-id`.
 
+Metric names, labels, types, and meanings follow the project's [metric stability policy](Metric-Stability).
+
 ## Build information
 
 | Metric | Labels | Description |

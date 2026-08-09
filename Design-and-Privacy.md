@@ -57,6 +57,8 @@ The exported data does not contain player names. Ping is exposed only as mean an
 
 The endpoint is open by default but bound to loopback. A configured bearer token prevents anonymous reads; it does not encrypt plain HTTP. Use a reverse proxy for TLS.
 
+Potential vulnerabilities should be reported through the project's [private security reporting form](https://github.com/gzimbric/TickScope/security/advisories/new), not a public issue. See the repository [security policy](https://github.com/gzimbric/TickScope/security/policy) for the supported-version and disclosure policy.
+
 ## Deliberate omissions
 
 TickScope does not attribute CPU usage to individual plugins. Doing this accurately requires a sampling profiler. Paper already bundles [spark](https://spark.lucko.me/), which is better suited to on-demand profiling.
