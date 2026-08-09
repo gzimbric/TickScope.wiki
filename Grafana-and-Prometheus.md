@@ -63,6 +63,8 @@ This requires no inbound port forward. Alloy connects outward to the central met
 - Stat: `mc_players_online` and `mc_players_max`
 - Time series: `mc_mspt_ms{quantile=~"avg|p95|p99"}`
 - Time series: `mc_tps{window="1m"}`
+- Folia/Canvas time series: `mc_folia_region_mspt_ms{window="15s",statistic="avg"}`
+- Folia/Canvas time series: `mc_folia_region_tps{window="1m",statistic="avg"}`
 - Bar chart: `topk(10, mc_world_entities_by_type)`
 - Time series by world: `mc_world_chunks`
 - Time series: `mc_jvm_memory_bytes_used{area="heap"}`
@@ -70,7 +72,7 @@ This requires no inbound port forward. Alloy connects outward to the central met
 - Time series: `mc_process_cpu_load_ratio`
 - Time series: `mc_collection_duration_seconds` and `mc_entity_collection_duration_seconds`
 
-Use the `world`, `quantile`, `gc`, and `event` labels in legends. The `server` label distinguishes multiple Paper instances.
+Use the `world`, `quantile`, `window`, `statistic`, `gc`, and `event` labels in legends. The `server` label distinguishes multiple backend instances. Add a Grafana variable based on `label_values(mc_tickscope_info, server)` and include `server=~"$server"` in every panel query to avoid combining servers.
 
 ## Diagnosing lag
 

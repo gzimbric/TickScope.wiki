@@ -1,8 +1,8 @@
 # TickScope documentation
 
-TickScope is a lightweight Prometheus exporter for Minecraft Paper servers. It exposes exact MSPT percentiles, TPS, players, per-world entity and chunk counts, JVM and CPU statistics, and player event counters from a dependency-free 34 KB plugin.
+TickScope is a lightweight Prometheus exporter for Minecraft Paper and Folia servers. It exposes tick performance, players, per-world entity and chunk counts, JVM and CPU statistics, and player event counters without runtime dependencies.
 
-One jar supports Paper and Purpur from Minecraft 1.18.2 through 26.2 on Java 17 or newer.
+One jar supports Paper and Purpur from Minecraft 1.18.2 onward, plus Folia and compatible Canvas releases, on Java 17 or newer.
 
 ## Start here
 

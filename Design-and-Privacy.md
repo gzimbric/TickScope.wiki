@@ -8,7 +8,7 @@ The jar has no runtime dependencies, shaded libraries, telemetry client, databas
 
 ## Threading model
 
-Bukkit APIs are not generally thread-safe. TickScope performs every Bukkit read in Paper scheduler tasks on the main thread, then publishes an immutable snapshot through a `volatile` reference.
+Bukkit APIs are not generally thread-safe. On Paper, TickScope performs Bukkit reads in scheduler tasks on the main thread. On Folia, global reads run through the global-region scheduler and player-owned reads run through each player's entity scheduler. Regional TPS and MSPT are sampled only while executing in the player's owning region.
 
 The HTTP thread serializes only the latest snapshot. A scrape never calls Bukkit, waits for the next tick, or blocks the game thread.
 
@@ -23,11 +23,13 @@ Both collection paths report their own duration:
 - `mc_collection_duration_seconds`
 - `mc_entity_collection_duration_seconds`
 
-## Exact tick percentiles
+## Tick timing semantics
 
 Paper exposes its raw per-tick duration array in nanoseconds. TickScope removes unfilled zero slots, sorts the populated values, and calculates avg, min, max, p50, p95, and p99 directly.
 
 These are exact nearest-rank percentiles over Paper's current tick window, not bucket estimates.
+
+Folia has multiple independent tick regions, so publishing the global-region scheduler as if it represented the whole server would be misleading. TickScope omits the Paper-only global series and instead summarizes TPS at online-player regions. When the server API provides regional average tick times, TickScope publishes those as regional MSPT. These are explicitly averages rather than percentiles.
 
 ## Stable entity labels
 
@@ -65,4 +67,4 @@ TickScope does not attribute CPU usage to individual plugins. Doing this accurat
 
 TickScope does not implement TLS. Certificate formats, trust configuration, and renewal belong at a reverse proxy rather than inside the game process.
 
-TickScope does not support Folia. Its regional scheduler model is fundamentally different from the single main-thread snapshot design.
+TickScope does not perform world-wide entity-by-type scans on Folia. Such a scan would cross region ownership boundaries; stable per-world counters remain available.

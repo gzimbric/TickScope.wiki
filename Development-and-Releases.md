@@ -24,7 +24,7 @@ The unit suite covers:
 - snapshot defensive copying
 - open and bearer-authenticated requests
 
-Releases are also smoke-tested on the oldest and newest supported Paper versions.
+Releases are also smoke-tested on the oldest and newest supported Paper versions and on supported Folia/Canvas builds.
 
 ## Releases
 

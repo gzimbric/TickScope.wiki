@@ -29,7 +29,7 @@ entity-types:
 | `auth-token` | empty | Bearer token required on every request. Empty disables authentication. |
 | `collection-interval-ticks` | `100` | Main collection interval. Values below 20 are clamped to 20. |
 | `per-world` | `true` | Emit per-world entity, tile entity, chunk, and player metrics. |
-| `entity-types.enabled` | `true` | Emit entity counts broken down by registry type. |
+| `entity-types.enabled` | `true` | Emit entity counts broken down by registry type on Paper. This collector is always disabled on Folia. |
 | `entity-types.interval-ticks` | `600` | Entity scan interval. Values below 100 are clamped to 100. |
 
 Minecraft normally runs at 20 ticks per second, so 100 ticks is approximately 5 seconds and 600 ticks is approximately 30 seconds.
@@ -63,7 +63,7 @@ Authentication is not encryption. The endpoint uses plain HTTP, so place a TLS-t
 
 | Command | Permission | Description |
 |---|---|---|
-| `/tickscope status` | `tickscope.admin` | Show version, endpoint, intervals, auth state, MSPT, players, worlds, and collection cost. |
+| `/tickscope status` | `tickscope.admin` | Show version, platform, endpoint, intervals, auth state, tick metrics, players, worlds, and collection cost. |
 | `/tickscope reload` | `tickscope.admin` | Validate and apply the current configuration. |
 
 The command alias is `/ts`. Commands work from the console and over RCON. The permission defaults to server operators.

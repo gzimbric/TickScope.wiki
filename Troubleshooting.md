@@ -44,7 +44,9 @@ TickScope publishes a main snapshot when it enables, but the entity-by-type coll
 
 TPS is capped at 20 and cannot show headroom. Inspect `mc_mspt_ms`, especially p95 and p99. A 50 ms tick consumes the entire tick budget.
 
-Use Paper's bundled spark profiler when metrics show lag but do not reveal the responsible plugin or code path.
+On Folia/Canvas, inspect `mc_folia_region_mspt_ms` for the affected player-active region instead. It is an average regional tick time, not a global percentile.
+
+Use the server's bundled spark profiler when metrics show lag but do not reveal the responsible plugin or code path.
 
 ## Compatibility
 
@@ -53,10 +55,15 @@ Use Paper's bundled spark profiler when metrics show lag but do not reveal the r
 | Paper 1.18.2+ | Yes | Primary supported platform. |
 | Purpur | Yes | Paper-compatible. |
 | Spigot/Bukkit | No | Missing Paper tick times and O(1) world counters. |
-| Folia | No | Uses regional schedulers rather than the Bukkit scheduler. |
+| Folia | Yes | Uses regional schedulers; global Paper tick series are replaced by player-active regional TPS. |
+| Canvas | Yes | Folia-compatible; regional average MSPT is available on supported releases. |
 | Velocity/BungeeCord | No | TickScope is a backend game-server plugin. |
 
-For a proxy network, install TickScope on each Paper backend and give each instance a unique `server-id`.
+For a proxy network, install TickScope on each backend and give each instance a unique `server-id`.
+
+## Folia regional metrics are missing
+
+Regional metrics are sampled at online-player locations. They are absent when nobody is online. `mc_folia_region_mspt_ms` is also absent on Folia-compatible builds that do not expose the regional average-tick-time API; regional TPS and the other platform-safe metrics remain available.
 
 ## A reload failed
 
@@ -76,7 +83,7 @@ The previous runtime configuration remains active unless both the new bind and r
 Use the [bug report form](https://github.com/gzimbric/TickScope/issues/new?template=bug_report.yml) and include:
 
 - TickScope version
-- Paper/Purpur version
+- Paper/Purpur/Folia/Canvas version
 - Java version
 - whether the server runs in Docker
 - relevant TickScope log lines

@@ -2,10 +2,10 @@
 
 ## Requirements
 
-- Paper 1.18.2 or newer
+- Paper 1.18.2 or newer, or a supported modern Folia/Canvas release
 - Java 17 or newer
 
-Purpur works because it is Paper-compatible. Spigot, Bukkit, Folia, Velocity, and BungeeCord are not supported; see [Compatibility](Troubleshooting#compatibility).
+Purpur works because it is Paper-compatible. Spigot, Bukkit, Velocity, and BungeeCord are not supported; see [Compatibility](Troubleshooting#compatibility).
 
 One jar covers every supported version. TickScope is built against the Paper 1.18.2 API and targets Java 17, then is tested on Java 17, 21, and 25.
 
@@ -17,7 +17,7 @@ One jar covers every supported version. TickScope is built against the Paper 1.1
 4. Confirm the log contains a line similar to:
 
    ```text
-   [TickScope] Serving /metrics on 127.0.0.1:9101 as server="paper" (every 100 ticks, no auth)
+   [TickScope] Serving /metrics on 127.0.0.1:9101 as server="paper" (every 100 ticks, Paper, no auth)
    ```
 
 5. Open `http://127.0.0.1:9101/metrics` from the server host.

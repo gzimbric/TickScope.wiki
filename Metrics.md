@@ -8,7 +8,7 @@ Metric names, labels, types, and meanings follow the project's [metric stability
 
 | Metric | Labels | Description |
 |---|---|---|
-| `mc_tickscope_info` | `version`, `paper`, `java` | TickScope and runtime build information. Value is always 1. |
+| `mc_tickscope_info` | `version`, `paper`, `java`, `platform` | TickScope and runtime build information. Value is always 1. |
 
 ## Tick timing
 
@@ -17,8 +17,14 @@ Metric names, labels, types, and meanings follow the project's [metric stability
 | `mc_mspt_ms` | `quantile` = avg, min, max, p50, p95, p99 | Milliseconds per tick. |
 | `mc_tps` | `window` = 1m, 5m, 15m | Ticks per second, capped at 20. |
 | `mc_tick_samples` | | Number of populated tick samples in the current window. |
+| `mc_folia_region_tps` | `window` = 5s, 15s, 1m, 5m, 15m; `statistic` = min, avg, max | TPS across player-active regional samples. |
+| `mc_folia_region_tps_samples` | `window` | Number of player-location samples in the regional TPS summary. |
+| `mc_folia_region_mspt_ms` | `window` = 5s, 15s, 1m, 5m, 15m; `statistic` = min, avg, max | Average MSPT across player-active regional samples, when the server exposes regional tick times. |
+| `mc_folia_region_mspt_samples` | `window` | Number of player-location samples in the regional MSPT summary. |
 
-One tick has a 50 ms budget. TPS cannot show headroom above 20, so MSPT is the more useful early-warning signal. Percentiles are calculated directly from Paper's raw tick-duration array rather than estimated from histogram buckets.
+One tick has a 50 ms budget. TPS cannot show headroom above 20, so MSPT is the more useful early-warning signal. On Paper, percentiles are calculated directly from the raw tick-duration array rather than estimated from histogram buckets.
+
+Folia does not have one truthful server-wide tick loop. TickScope therefore omits `mc_mspt_ms`, `mc_tps`, and `mc_tick_samples` on Folia-compatible servers and samples the regions containing online players. Regional MSPT is an average, not a percentile. It is present only when the server exposes the regional average-tick-time API; Canvas 26.2 does. With no online players, regional series are absent.
 
 ## Server and players
 
@@ -43,7 +49,7 @@ Ping is aggregated. Player names are never exported.
 | `mc_world_players` | `world` | Players per world. |
 | `mc_world_entities_by_type` | `world`, `type` | Entities broken down by stable Minecraft registry type. |
 
-The first four readings use counters Paper already maintains. The by-type metric is the only collector that walks the entity list, so it has a separate interval and can be disabled.
+The first four readings use counters the server already maintains. The by-type metric is the only collector that walks the entity list, so it has a separate interval and can be disabled. It is disabled on Folia because a world-wide entity walk would cross region ownership boundaries.
 
 ### Missing entity-type series
 
@@ -82,7 +88,7 @@ The label-less zero from `vector(0)` is used only while the real series is absen
 
 | Metric | Description |
 |---|---|
-| `mc_collection_duration_seconds` | Time taken by the last main-thread collection. |
+| `mc_collection_duration_seconds` | Time taken by the last scheduled snapshot collection. |
 | `mc_entity_collection_duration_seconds` | Time taken by the last entity-by-type scan. |
 
 These make collection overhead directly measurable on each server instead of relying on a generic performance estimate.
