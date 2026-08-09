@@ -1,0 +1,1 @@
+[TickScope](https://github.com/gzimbric/TickScope) · [Latest release](https://github.com/gzimbric/TickScope/releases/latest) · [Issues](https://github.com/gzimbric/TickScope/issues) · [GPL-3.0-or-later](https://github.com/gzimbric/TickScope/blob/main/LICENSE)

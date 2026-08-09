@@ -1,0 +1,78 @@
+# Grafana and Prometheus
+
+## Prometheus on the same host
+
+```yaml
+scrape_configs:
+  - job_name: minecraft
+    static_configs:
+      - targets: ["127.0.0.1:9101"]
+```
+
+The default 5-second collection interval is usually faster than the Prometheus scrape interval. Scraping every 15 or 30 seconds is sufficient for most dashboards.
+
+## Authenticated scrape
+
+```yaml
+scrape_configs:
+  - job_name: minecraft
+    authorization:
+      credentials: "your-token-here"
+    static_configs:
+      - targets: ["10.0.0.5:9101"]
+```
+
+Configure the same value as `auth-token` in TickScope. Use TLS whenever this traffic crosses an untrusted network.
+
+## Grafana Alloy remote write
+
+When the Minecraft server is behind NAT and Prometheus is elsewhere, scrape locally with Grafana Alloy and push outward:
+
+```river
+prometheus.scrape "minecraft" {
+  targets = [
+    {
+      __address__ = "127.0.0.1:9101",
+      instance    = "mcbox",
+      job         = "minecraft",
+    },
+  ]
+  forward_to      = [prometheus.remote_write.central.receiver]
+  scrape_interval = "30s"
+}
+
+prometheus.remote_write "central" {
+  endpoint {
+    url = "http://prometheus.example:9090/api/v1/write"
+  }
+}
+```
+
+This requires no inbound port forward. Alloy connects outward to the central metrics system.
+
+## Suggested dashboard panels
+
+- Stat: `mc_players_online` and `mc_players_max`
+- Time series: `mc_mspt_ms{quantile=~"avg|p95|p99"}`
+- Time series: `mc_tps{window="1m"}`
+- Bar chart: `topk(10, mc_world_entities_by_type)`
+- Time series by world: `mc_world_chunks`
+- Time series: `mc_jvm_memory_bytes_used{area="heap"}`
+- Time series: `rate(mc_jvm_gc_seconds_total[5m])`
+- Time series: `mc_process_cpu_load_ratio`
+- Time series: `mc_collection_duration_seconds` and `mc_entity_collection_duration_seconds`
+
+Use the `world`, `quantile`, `gc`, and `event` labels in legends. The `server` label distinguishes multiple Paper instances.
+
+## Diagnosing lag
+
+A p50 well below the mean with a high p99 indicates mostly fast ticks interrupted by occasional stalls. Investigate the stall rather than the average.
+
+- Rising `mc_world_chunks` can indicate exploration and chunk-generation pressure.
+- High `mc_world_entities_by_type` can reveal item or mob accumulation.
+- Increasing `rate(mc_jvm_gc_seconds_total[5m])` indicates garbage-collection pressure.
+- High collection-duration metrics reveal whether TickScope itself needs a slower cadence.
+
+Do not diagnose an entity build-up from Grafana's visible-window Mean or Max alone. Query the raw time range to determine how long the series actually existed.
+
+Any scraper compatible with Prometheus text format can be used, including VictoriaMetrics and OpenTelemetry Collector.
