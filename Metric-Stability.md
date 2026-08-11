@@ -18,6 +18,25 @@ New metric families may be added in a minor release. New values may appear for l
 
 Patch releases may correct a value that contradicts its documented meaning. Such a correction is called out in the release notes even when preserving the incorrect behavior would otherwise be more compatible.
 
+## Version 2 migration
+
+TickScope 2 adopts Prometheus base units and canonical unit suffixes. These are intentional breaking
+changes; the bundled Grafana dashboard is already updated for the new schema.
+
+| TickScope 1.x | TickScope 2.x | Query change |
+|---|---|---|
+| `mc_mspt_ms{quantile="p99"}` | `mc_tick_duration_seconds{statistic="p99"}` | Rename the metric and label; divide alert thresholds by 1,000. |
+| `mc_player_ping_avg_ms` | `mc_player_ping_seconds{statistic="avg"}` | Rename and divide thresholds by 1,000. |
+| `mc_player_ping_max_ms` | `mc_player_ping_seconds{statistic="max"}` | Rename and divide thresholds by 1,000. |
+| `mc_jvm_memory_bytes_used` | `mc_jvm_memory_used_bytes` | Rename only. |
+| `mc_jvm_memory_bytes_committed` | `mc_jvm_memory_committed_bytes` | Rename only. |
+| `mc_jvm_memory_bytes_max` | `mc_jvm_memory_max_bytes` | Rename only. |
+| `mc_jvm_memory_bytes_init` | `mc_jvm_memory_init_bytes` | Rename only. |
+
+Folia development builds also replace `mc_folia_region_mspt_ms` and
+`mc_folia_region_mspt_samples` with `mc_folia_region_tick_duration_seconds` and
+`mc_folia_region_tick_duration_samples`.
+
 ## Counter lifetime
 
 Metrics ending in `_total` are monotonic for the life of the Minecraft server process. They reset when the process restarts. `/tickscope reload` does not reset player-event counters.

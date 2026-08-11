@@ -14,17 +14,17 @@ Metric names, labels, types, and meanings follow the project's [metric stability
 
 | Metric | Labels | Description |
 |---|---|---|
-| `mc_mspt_ms` | `quantile` = avg, min, max, p50, p95, p99 | Milliseconds per tick. |
+| `mc_tick_duration_seconds` | `statistic` = avg, min, max, p50, p95, p99 | Duration of one server tick in seconds. |
 | `mc_tps` | `window` = 1m, 5m, 15m | Ticks per second, capped at 20. |
 | `mc_tick_samples` | | Number of populated tick samples in the current window. |
 | `mc_folia_region_tps` | `window` = 5s, 15s, 1m, 5m, 15m; `statistic` = min, avg, max | TPS across player-active regional samples. |
 | `mc_folia_region_tps_samples` | `window` | Number of player-location samples in the regional TPS summary. |
-| `mc_folia_region_mspt_ms` | `window` = 5s, 15s, 1m, 5m, 15m; `statistic` = min, avg, max | Average MSPT across player-active regional samples, when the server exposes regional tick times. |
-| `mc_folia_region_mspt_samples` | `window` | Number of player-location samples in the regional MSPT summary. |
+| `mc_folia_region_tick_duration_seconds` | `window` = 5s, 15s, 1m, 5m, 15m; `statistic` = min, avg, max | Average tick duration in seconds across player-active regional samples, when the server exposes regional tick times. |
+| `mc_folia_region_tick_duration_samples` | `window` | Number of player-location samples in the regional tick-duration summary. |
 
 One tick has a 50 ms budget. TPS cannot show headroom above 20, so MSPT is the more useful early-warning signal. On Paper, percentiles are calculated directly from the raw tick-duration array rather than estimated from histogram buckets.
 
-Folia does not have one truthful server-wide tick loop. TickScope therefore omits `mc_mspt_ms`, `mc_tps`, and `mc_tick_samples` on Folia-compatible servers and samples the regions containing online players. Regional MSPT is an average, not a percentile. It is present only when the server exposes the regional average-tick-time API; Canvas 26.2 does. With no online players, regional series are absent.
+Folia does not have one truthful server-wide tick loop. TickScope therefore omits `mc_tick_duration_seconds`, `mc_tps`, and `mc_tick_samples` on Folia-compatible servers and samples the regions containing online players. Regional tick duration is an average, not a percentile. It is present only when the server exposes the regional average-tick-time API; Canvas 26.2 does. With no online players, regional series are absent.
 
 ## Server and players
 
@@ -33,8 +33,7 @@ Folia does not have one truthful server-wide tick loop. TickScope therefore omit
 | `mc_players_online` | | Connected players. |
 | `mc_players_max` | | Configured player slots. |
 | `mc_plugins` | | Loaded plugins. |
-| `mc_player_ping_avg_ms` | | Mean ping across connected players. |
-| `mc_player_ping_max_ms` | | Worst connected-player ping. |
+| `mc_player_ping_seconds` | `statistic` = avg, max | Mean or worst connected-player ping in seconds. |
 | `mc_events_total` | `event` = login, join, quit, chat, death | Monotonic player-event counters since process start. |
 
 Ping is aggregated. Player names are never exported.
@@ -67,10 +66,10 @@ The label-less zero from `vector(0)` is used only while the real series is absen
 
 | Metric | Labels | Description |
 |---|---|---|
-| `mc_jvm_memory_bytes_used` | `area` = heap, nonheap | Memory in use. |
-| `mc_jvm_memory_bytes_committed` | `area` | Memory committed by the OS. |
-| `mc_jvm_memory_bytes_max` | `area` | Memory ceiling; `-1` means unbounded. |
-| `mc_jvm_memory_bytes_init` | `area` | Memory requested at startup. |
+| `mc_jvm_memory_used_bytes` | `area` = heap, nonheap | Memory in use. |
+| `mc_jvm_memory_committed_bytes` | `area` | Memory committed by the OS. |
+| `mc_jvm_memory_max_bytes` | `area` | Memory ceiling; `-1` means unbounded. |
+| `mc_jvm_memory_init_bytes` | `area` | Memory requested at startup. |
 | `mc_jvm_threads_current` | | Live threads. |
 | `mc_jvm_threads_daemon` | | Live daemon threads. |
 | `mc_jvm_threads_peak` | | Peak live threads since startup. |

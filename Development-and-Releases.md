@@ -26,10 +26,20 @@ The unit suite covers:
 
 Releases are also smoke-tested on the oldest and newest supported Paper versions and on supported Folia/Canvas builds.
 
+## Branches
+
+- `main` contains the current release line.
+- `dev` contains incremental development for the current major version.
+- `nextgen` contains development for the next major version.
+
+Incremental changes flow from `dev` into `nextgen`, keeping the next major release current without
+bringing breaking `nextgen` work back into the 1.x line.
+
 ## Releases
 
 | Version | Paper | Highlights |
 |---|---|---|
+| v2.0.0 (in development) | 1.18.2+ | Prometheus base-unit schema and canonical metric names. |
 | [v1.2.2](https://github.com/gzimbric/TickScope/releases/tag/v1.2.2) | 1.18.2+ | Modernized login event collection and least-privilege build workflow permissions. |
 | [v1.2.1](https://github.com/gzimbric/TickScope/releases/tag/v1.2.1) | 1.18.2+ | Failure-safe reload, safe defaults, HTTP hardening, build info, entity scan timing, tests. |
 | [v1.2.0](https://github.com/gzimbric/TickScope/releases/tag/v1.2.0) | 1.18.2+ | Backport to Java 17/Paper 1.18.2 and optional bearer authentication. |
