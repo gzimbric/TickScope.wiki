@@ -30,6 +30,7 @@ Releases are also smoke-tested on the oldest and newest supported Paper versions
 
 | Version | Paper | Highlights |
 |---|---|---|
+| [v1.3.0](https://github.com/gzimbric/TickScope/releases/tag/v1.3.0) | 1.18.2+ | Folia and Canvas support with player-located regional TPS and MSPT, plus verifiable release checksums. |
 | [v1.2.2](https://github.com/gzimbric/TickScope/releases/tag/v1.2.2) | 1.18.2+ | Modernized login event collection and least-privilege build workflow permissions. |
 | [v1.2.1](https://github.com/gzimbric/TickScope/releases/tag/v1.2.1) | 1.18.2+ | Failure-safe reload, safe defaults, HTTP hardening, build info, entity scan timing, tests. |
 | [v1.2.0](https://github.com/gzimbric/TickScope/releases/tag/v1.2.0) | 1.18.2+ | Backport to Java 17/Paper 1.18.2 and optional bearer authentication. |
@@ -43,15 +44,20 @@ Pushing a semantic version tag such as `v1.3.0` starts the release workflow. The
 
 The workflow:
 
-1. builds and runs the test suite on Java 17;
-2. creates the GitHub release with the jar and a SHA-256 checksum;
-3. publishes the same jar and release notes to Modrinth;
-4. marks the new universal version as featured; and
-5. synchronizes the Modrinth project page with the current README and wiki URL.
+1. checks out release tooling from `main` and the source from the tag, so a tag cut before a script existed can still be published;
+2. refuses to continue unless the tagged commit is contained in `origin/main`, which stops a `v` tag pushed on `nextgen` from shipping the 2.0 schema as an ordinary release;
+3. builds and runs the test suite on Java 17;
+4. creates the GitHub release with the jar and a SHA-256 checksum;
+5. publishes the same jar and release notes to Modrinth; and
+6. synchronizes the Modrinth project page with the current README and wiki URL.
 
-The repository secret `RELEASE_TOKEN` authenticates GitHub release creation as Gabe Zimbric, and `MODRINTH_TOKEN` must contain a Modrinth token with permission to publish TickScope. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; both publishing paths are designed to be safe to rerun.
+Release notes come from `CHANGELOG.md` on `main` rather than from the tag, so a note corrected after publication reaches a rerun. The predecessor used for the "full changelog" link and the featured/latest flags both follow tag ancestry and semantic version order, not publication order, so a 1.x maintenance release published after 2.0 does not displace it.
 
-Before tagging, update `pom.xml`, user-facing release notes, compatibility data when necessary, and the release table above. Push the main branch and wait for CI before pushing the tag.
+Builds are reproducible: `project.build.outputTimestamp` in `pom.xml` pins archive entry timestamps, so rebuilding a tag reproduces the published jar byte for byte and a download can be checked against its `.sha256`. Both publishing steps rely on that — a rerun compares digests and stops rather than replacing a published jar with different bytes, or skipping a Modrinth upload whose published file does not match.
+
+The repository secret `RELEASE_TOKEN` authenticates GitHub release creation as Gabe Zimbric, and `MODRINTH_TOKEN` must contain a Modrinth token with permission to publish TickScope. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; both publishing paths are safe to rerun.
+
+Before tagging, update `pom.xml` (including `project.build.outputTimestamp`), user-facing release notes in `CHANGELOG.md`, compatibility data when necessary, and the release table above. Push the main branch and wait for CI before pushing the tag.
 
 ## Project support
 
