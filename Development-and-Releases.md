@@ -30,6 +30,7 @@ Releases are also smoke-tested on the oldest and newest supported Paper versions
 
 | Version | Paper | Highlights |
 |---|---|---|
+| [v1.4.0](https://github.com/gzimbric/TickScope/releases/tag/v1.4.0) | 1.18.2+ | Metrics endpoint rewritten onto its own socket with request deadlines, expensive world readings moved to the scan cadence, and unavailable readings omitted rather than reported as zero. |
 | [v1.3.0](https://github.com/gzimbric/TickScope/releases/tag/v1.3.0) | 1.18.2+ | Folia and Canvas support with player-located regional TPS and MSPT, plus verifiable release checksums. |
 | [v1.2.2](https://github.com/gzimbric/TickScope/releases/tag/v1.2.2) | 1.18.2+ | Modernized login event collection and least-privilege build workflow permissions. |
 | [v1.2.1](https://github.com/gzimbric/TickScope/releases/tag/v1.2.1) | 1.18.2+ | Failure-safe reload, safe defaults, HTTP hardening, build info, entity scan timing, tests. |
@@ -53,7 +54,7 @@ The workflow:
 
 Release notes come from `CHANGELOG.md` on `main` rather than from the tag, so a note corrected after publication reaches a rerun. The predecessor used for the "full changelog" link and the featured/latest flags both follow tag ancestry and semantic version order, not publication order, so a 1.x maintenance release published after 2.0 does not displace it.
 
-Builds are reproducible: `project.build.outputTimestamp` in `pom.xml` pins archive entry timestamps, so rebuilding a tag reproduces the published jar byte for byte and a download can be checked against its `.sha256`. Both publishing steps rely on that — a rerun compares digests and stops rather than replacing a published jar with different bytes, or skipping a Modrinth upload whose published file does not match.
+Builds are reproducible: `project.build.outputTimestamp` in `pom.xml` pins archive entry timestamps, so rebuilding a tag reproduces the published jar byte for byte and a download can be checked against its `.sha256`. Reproduce with **Java 17**, the version the release workflow uses — a different JDK compiles to different bytes and will not match the published checksum. Both publishing steps rely on that — a rerun compares digests and stops rather than replacing a published jar with different bytes, or skipping a Modrinth upload whose published file does not match.
 
 The repository secret `RELEASE_TOKEN` authenticates GitHub release creation as Gabe Zimbric, and `MODRINTH_TOKEN` must contain a Modrinth token with permission to publish TickScope. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; both publishing paths are safe to rerun.
 
