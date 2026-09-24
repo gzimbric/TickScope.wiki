@@ -33,13 +33,15 @@ changes; the bundled Grafana dashboard is already updated for the new schema.
 | `mc_jvm_memory_bytes_max` | `mc_jvm_memory_max_bytes` | Rename only. |
 | `mc_jvm_memory_bytes_init` | `mc_jvm_memory_init_bytes` | Rename only. |
 
-Folia development builds also replace `mc_folia_region_mspt_ms` and
+TickScope 2.0 also replaces `mc_folia_region_mspt_ms` and
 `mc_folia_region_mspt_samples` with `mc_folia_region_tick_duration_seconds` and
 `mc_folia_region_tick_duration_samples`.
 
 ## Counter lifetime
 
-Metrics ending in `_total` are monotonic for the life of the Minecraft server process. They reset when the process restarts. `/tickscope reload` does not reset player-event counters.
+Player-event counters remain monotonic for the life of the Minecraft server process and reset
+when the process restarts. `/tickscope reload` does not reset them. The
+`mc_collection_failures_total` counter resets when configuration is reactivated by a reload.
 
 Use `rate()` or `increase()` with process restarts in mind. Prometheus automatically handles an ordinary counter reset when calculating those functions.
 

@@ -16,6 +16,9 @@ per-world: true
 entity-types:
   enabled: true
   interval-ticks: 600
+  chunks-per-tick: 32
+
+exclude-worlds: []
 ```
 
 ## Settings
@@ -31,6 +34,9 @@ entity-types:
 | `per-world` | `true` | Emit per-world entity, tile entity, chunk, and player metrics. |
 | `entity-types.enabled` | `true` | Emit entity counts broken down by registry type on Paper. This collector is always disabled on Folia. |
 | `entity-types.interval-ticks` | `600` | Entity scan interval. Values below 100 are clamped to 100. |
+| `entity-types.chunks-per-tick` | `32` | Maximum loaded chunks inspected per Paper tick during a world scan; valid range 1–1,000. |
+| `entity-types.allowlist` | empty | Registry names exported in the entity-type breakdown; empty includes all types. |
+| `exclude-worlds` | empty | Exact world names omitted from per-world metrics and scans. |
 
 Minecraft normally runs at 20 ticks per second, so 100 ticks is approximately 5 seconds and 600 ticks is approximately 30 seconds.
 
@@ -69,3 +75,8 @@ Authentication is not encryption. The endpoint uses plain HTTP, so place a TLS-t
 The command alias is `/ts`. Commands work from the console and over RCON. The permission defaults to server operators.
 
 Reloads preserve the process-lifetime event counters and do not register duplicate listeners. Invalid configuration is rejected. If a new address or port cannot be bound, TickScope restores the previous working endpoint and reports the failure.
+
+World totals now update when a bounded scan finishes. A large scan can span multiple ticks, and
+chunks that change during it make the totals approximate. The previous complete sample remains
+visible until then. The HTTP endpoint limits simultaneous connections per address; keep network
+listeners behind a firewall or rate-limiting proxy.

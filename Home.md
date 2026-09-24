@@ -35,6 +35,7 @@ If Minecraft runs in Docker, read the [Docker installation notes](Installation#r
 - [Source](https://github.com/gzimbric/TickScope)
 - [GitHub releases](https://github.com/gzimbric/TickScope/releases/latest)
 - [Modrinth](https://modrinth.com/plugin/tickscope)
+- [Hangar](https://hangar.papermc.io/gzimbric/TickScope)
 - [Bug reports](https://github.com/gzimbric/TickScope/issues/new?template=bug_report.yml)
 - [Questions and discussions](https://github.com/gzimbric/TickScope/discussions)
 - [Private security reports](https://github.com/gzimbric/TickScope/security/advisories/new)

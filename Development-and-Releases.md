@@ -24,42 +24,45 @@ The unit suite covers:
 - snapshot defensive copying
 - open and bearer-authenticated requests
 
-Releases are also smoke-tested on the oldest and newest supported Paper versions and on supported Folia/Canvas builds.
+The unit suite and CI build do not start a Minecraft server. Paper, Folia, and Canvas runtime
+compatibility should be verified separately when changing platform API calls.
 
 ## Branches
 
 - `main` contains the current release line.
-- `dev` contains incremental development for the current major version.
-- `nextgen` contains development for the next major version.
+- `dev` and `nextgen` retain historical development work; 2.0 was merged from `nextgen` into `main`.
 
-Incremental changes flow from `dev` into `nextgen`, keeping the next major release current without
-bringing breaking `nextgen` work back into the 1.x line.
+New release work should branch from current `main`, which includes the 2.0 schema and 1.5 fixes.
 
 ## Releases
 
 | Version | Paper | Highlights |
 |---|---|---|
-| v2.0.0 (in development) | 1.18.2+ | Prometheus base-unit schema and canonical metric names. |
+| [v2.0.0](https://github.com/gzimbric/TickScope/releases/tag/v2.0.0) | 1.18.2+ | Base-unit metrics, bounded world scans, cached scrapes, and Hangar publishing. |
+| [v1.5.0](https://github.com/gzimbric/TickScope/releases/tag/v1.5.0) | 1.18.2+ | Collection health, alert rules, filters, and Folia sampling fixes. |
+| [v1.4.0](https://github.com/gzimbric/TickScope/releases/tag/v1.4.0) | 1.18.2+ | HTTP deadline and world scan improvements. |
+| [v1.3.0](https://github.com/gzimbric/TickScope/releases/tag/v1.3.0) | 1.18.2+ | Folia and Canvas support. |
 | [v1.2.2](https://github.com/gzimbric/TickScope/releases/tag/v1.2.2) | 1.18.2+ | Modernized login event collection and least-privilege build workflow permissions. |
 | [v1.2.1](https://github.com/gzimbric/TickScope/releases/tag/v1.2.1) | 1.18.2+ | Failure-safe reload, safe defaults, HTTP hardening, build info, entity scan timing, tests. |
 | [v1.2.0](https://github.com/gzimbric/TickScope/releases/tag/v1.2.0) | 1.18.2+ | Backport to Java 17/Paper 1.18.2 and optional bearer authentication. |
 | [v1.1.0](https://github.com/gzimbric/TickScope/releases/tag/v1.1.0) | 26.2+ | First public release. |
 
-Release jars are available from [GitHub](https://github.com/gzimbric/TickScope/releases/latest) and [Modrinth](https://modrinth.com/plugin/tickscope).
+Release jars are available from [GitHub](https://github.com/gzimbric/TickScope/releases/latest), [Modrinth](https://modrinth.com/plugin/tickscope), and [Hangar](https://hangar.papermc.io/gzimbric/TickScope).
 
 ## Release automation
 
-Pushing a semantic version tag such as `v1.3.0` starts the release workflow. The tag must exactly match the version in `pom.xml`.
+Pushing a semantic version tag such as `v2.0.0` starts the release workflow. The tag must exactly match the version in `pom.xml`.
 
 The workflow:
 
 1. builds and runs the test suite on Java 17;
 2. creates the GitHub release with the jar and a SHA-256 checksum;
-3. publishes the same jar and release notes to Modrinth;
-4. marks the new universal version as featured; and
-5. synchronizes the Modrinth project page with the current README and wiki URL.
+3. publishes the same jar and release notes to Modrinth and Hangar;
+4. verifies existing published jar hashes on retries;
+5. marks the new universal Modrinth version as featured; and
+6. synchronizes the Modrinth project page with the current README and wiki URL.
 
-The repository secret `RELEASE_TOKEN` authenticates GitHub release creation as Gabe Zimbric, and `MODRINTH_TOKEN` must contain a Modrinth token with permission to publish TickScope. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; both publishing paths are designed to be safe to rerun.
+The repository secrets `RELEASE_TOKEN`, `MODRINTH_TOKEN`, and `HANGAR_API_TOKEN` authenticate the three publishing destinations. The Hangar key needs `create_version` and `edit_page` permissions. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; each destination verifies or reuses an existing version.
 
 Before tagging, update `pom.xml`, user-facing release notes, compatibility data when necessary, and the release table above. Push the main branch and wait for CI before pushing the tag.
 

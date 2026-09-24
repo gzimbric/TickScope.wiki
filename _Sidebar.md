@@ -15,4 +15,5 @@
 - [Download](https://github.com/gzimbric/TickScope/releases/latest)
 - [Source](https://github.com/gzimbric/TickScope)
 - [Modrinth](https://modrinth.com/plugin/tickscope)
+- [Hangar](https://hangar.papermc.io/gzimbric/TickScope)
 - [Security](https://github.com/gzimbric/TickScope/security/policy)
