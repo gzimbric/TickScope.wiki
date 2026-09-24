@@ -24,12 +24,22 @@ The unit suite covers:
 - snapshot defensive copying
 - open and bearer-authenticated requests
 
-Releases are also smoke-tested on the oldest and newest supported Paper versions and on supported Folia/Canvas builds.
+The unit suite and CI build do not start a Minecraft server. Paper, Folia, and Canvas runtime
+compatibility should be verified separately when changing platform API calls.
+
+## Branches
+
+- `main` contains the current release line.
+- `dev` and `nextgen` retain historical development work; 2.0 was merged from `nextgen` into `main`.
+
+New release work should branch from current `main`, which includes the 2.0 schema and 1.5 fixes.
 
 ## Releases
 
 | Version | Paper | Highlights |
 |---|---|---|
+| [v2.0.0](https://github.com/gzimbric/TickScope/releases/tag/v2.0.0) | 1.18.2+ | Base-unit metrics, bounded world scans, cached scrapes, and Hangar publishing. |
+| [v1.5.0](https://github.com/gzimbric/TickScope/releases/tag/v1.5.0) | 1.18.2+ | Collection health, alert rules, filters, and Folia sampling fixes. |
 | [v1.4.0](https://github.com/gzimbric/TickScope/releases/tag/v1.4.0) | 1.18.2+ | Metrics endpoint rewritten onto its own socket with request deadlines, expensive world readings moved to the scan cadence, and unavailable readings omitted rather than reported as zero. |
 | [v1.3.0](https://github.com/gzimbric/TickScope/releases/tag/v1.3.0) | 1.18.2+ | Folia and Canvas support with player-located regional TPS and MSPT, plus verifiable release checksums. |
 | [v1.2.2](https://github.com/gzimbric/TickScope/releases/tag/v1.2.2) | 1.18.2+ | Modernized login event collection and least-privilege build workflow permissions. |
@@ -37,26 +47,27 @@ Releases are also smoke-tested on the oldest and newest supported Paper versions
 | [v1.2.0](https://github.com/gzimbric/TickScope/releases/tag/v1.2.0) | 1.18.2+ | Backport to Java 17/Paper 1.18.2 and optional bearer authentication. |
 | [v1.1.0](https://github.com/gzimbric/TickScope/releases/tag/v1.1.0) | 26.2+ | First public release. |
 
-Release jars are available from [GitHub](https://github.com/gzimbric/TickScope/releases/latest) and [Modrinth](https://modrinth.com/plugin/tickscope).
+Release jars are available from [GitHub](https://github.com/gzimbric/TickScope/releases/latest), [Modrinth](https://modrinth.com/plugin/tickscope), and [Hangar](https://hangar.papermc.io/gzimbric/TickScope).
 
 ## Release automation
 
-Pushing a semantic version tag such as `v1.3.0` starts the release workflow. The tag must exactly match the version in `pom.xml`.
+Pushing a semantic version tag such as `v2.0.0` starts the release workflow. The tag must exactly match the version in `pom.xml`.
 
 The workflow:
 
 1. checks out release tooling from `main` and the source from the tag, so a tag cut before a script existed can still be published;
-2. refuses to continue unless the tagged commit is contained in `origin/main`, which stops a `v` tag pushed on `nextgen` from shipping the 2.0 schema as an ordinary release;
+2. refuses to continue unless the tagged commit is contained in `origin/main`;
 3. builds and runs the test suite on Java 17;
 4. creates the GitHub release with the jar and a SHA-256 checksum;
-5. publishes the same jar and release notes to Modrinth; and
-6. synchronizes the Modrinth project page with the current README and wiki URL.
+5. publishes the same jar and release notes to Modrinth and Hangar;
+6. verifies existing published jar hashes on retries; and
+7. synchronizes the Modrinth and Hangar project pages.
 
 Release notes come from `CHANGELOG.md` on `main` rather than from the tag, so a note corrected after publication reaches a rerun. The predecessor used for the "full changelog" link and the featured/latest flags both follow tag ancestry and semantic version order, not publication order, so a 1.x maintenance release published after 2.0 does not displace it.
 
-Builds are reproducible: `project.build.outputTimestamp` in `pom.xml` pins archive entry timestamps, so rebuilding a tag reproduces the published jar byte for byte and a download can be checked against its `.sha256`. Reproduce with **Java 17**, the version the release workflow uses — a different JDK compiles to different bytes and will not match the published checksum. Both publishing steps rely on that — a rerun compares digests and stops rather than replacing a published jar with different bytes, or skipping a Modrinth upload whose published file does not match.
+Builds are reproducible: `project.build.outputTimestamp` in `pom.xml` pins archive entry timestamps, so rebuilding a tag reproduces the published jar byte for byte and a download can be checked against its `.sha256`. Reproduce with **Java 17**, the version the release workflow uses — a different JDK compiles to different bytes and will not match the published checksum. Publishing retries compare digests and stop rather than replacing a published jar with different bytes.
 
-The repository secret `RELEASE_TOKEN` authenticates GitHub release creation as Gabe Zimbric, and `MODRINTH_TOKEN` must contain a Modrinth token with permission to publish TickScope. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; both publishing paths are safe to rerun.
+The repository secrets `RELEASE_TOKEN`, `MODRINTH_TOKEN`, and `HANGAR_API_TOKEN` authenticate the three publishing destinations. The Hangar key needs `create_version` and `edit_page` permissions. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; each destination verifies or reuses an existing version.
 
 Before tagging, update `pom.xml` (including `project.build.outputTimestamp`), user-facing release notes in `CHANGELOG.md`, compatibility data when necessary, and the release table above. Push the main branch and wait for CI before pushing the tag.
 

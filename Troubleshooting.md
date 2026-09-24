@@ -42,9 +42,9 @@ TickScope publishes a main snapshot when it enables, but the entity-by-type coll
 
 ## TPS is 20 but the server still feels slow
 
-TPS is capped at 20 and cannot show headroom. Inspect `mc_mspt_ms`, especially p95 and p99. A 50 ms tick consumes the entire tick budget.
+TPS is capped at 20 and cannot show headroom. Inspect `mc_tick_duration_seconds`, especially p95 and p99. A 0.05-second tick consumes the entire tick budget.
 
-On Folia/Canvas, inspect `mc_folia_region_mspt_ms` for the affected player-active region instead. It is an average regional tick time, not a global percentile.
+On Folia/Canvas, inspect `mc_folia_region_tick_duration_seconds` for the affected player-active region instead. It is an average regional tick time, not a global percentile.
 
 Use the server's bundled spark profiler when metrics show lag but do not reveal the responsible plugin or code path.
 
@@ -63,7 +63,7 @@ For a proxy network, install TickScope on each backend and give each instance a 
 
 ## Folia regional metrics are missing
 
-Regional metrics are sampled at online-player locations. They are absent when nobody is online. `mc_folia_region_mspt_ms` is also absent on Folia-compatible builds that do not expose the regional average-tick-time API; regional TPS and the other platform-safe metrics remain available.
+Regional metrics are sampled at online-player locations. They are absent when nobody is online. `mc_folia_region_tick_duration_seconds` is also absent on Folia-compatible builds that do not expose the regional average-tick-time API; regional TPS and the other platform-safe metrics remain available.
 
 ## A reload failed
 
