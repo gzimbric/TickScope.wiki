@@ -8,6 +8,8 @@
 Purpur works because it is Paper-compatible. Spigot, Bukkit, Velocity, and BungeeCord are not supported; see [Compatibility](Troubleshooting#compatibility).
 
 One jar covers every supported version. TickScope is built against the Paper 1.18.2 API and targets Java 17, then is tested on Java 17, 21, and 25.
+Minecraft 26.3 is listed for compatibility and checked against its Paper API. Paper 26.3
+server builds are currently alpha; runtime compatibility has not been smoke-tested.
 
 ## Install the plugin
 

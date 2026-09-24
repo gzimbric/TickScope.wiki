@@ -11,6 +11,7 @@ mvn clean verify
 The jar is written to `target/TickScope-<version>.jar`.
 
 Any JDK 17 or newer can build the project. Maven compiles with `--release 17`, and CI builds and tests on Java 17, 21, and 25.
+CI also compiles and tests against the Paper 26.3 API on Java 25.
 
 `paper-api` is a `provided` dependency. Paper supplies it at runtime, so it is not bundled in the release jar. JUnit is test-only.
 
@@ -38,6 +39,7 @@ New release work should branch from current `main`, which includes the 2.0 schem
 
 | Version | Paper | Highlights |
 |---|---|---|
+| [v2.0.1](https://github.com/gzimbric/TickScope/releases/tag/v2.0.1) | 1.18.2–26.3 | Adds 26.3 compatibility listings and a Paper 26.3 API job; Paper 26.3 server builds are alpha and have not had a live runtime smoke test. |
 | [v2.0.0](https://github.com/gzimbric/TickScope/releases/tag/v2.0.0) | 1.18.2+ | Base-unit metrics, bounded world scans, cached scrapes, and Hangar publishing. |
 | [v1.5.0](https://github.com/gzimbric/TickScope/releases/tag/v1.5.0) | 1.18.2+ | Collection health, alert rules, filters, and Folia sampling fixes. |
 | [v1.4.0](https://github.com/gzimbric/TickScope/releases/tag/v1.4.0) | 1.18.2+ | Metrics endpoint rewritten onto its own socket with request deadlines, expensive world readings moved to the scan cadence, and unavailable readings omitted rather than reported as zero. |
@@ -51,7 +53,7 @@ Release jars are available from [GitHub](https://github.com/gzimbric/TickScope/r
 
 ## Release automation
 
-Pushing a semantic version tag such as `v2.0.0` starts the release workflow. The tag must exactly match the version in `pom.xml`.
+Pushing a semantic version tag such as `v2.0.1` starts the release workflow. The tag must exactly match the version in `pom.xml`.
 
 The workflow:
 
