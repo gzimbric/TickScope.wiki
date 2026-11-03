@@ -11,19 +11,19 @@ mvn clean verify
 The jar is written to `target/TickScope-<version>.jar`.
 
 Any JDK 17 or newer can build the project. Maven compiles with `--release 17`, and CI builds and tests on Java 17, 21, and 25.
-CI also compiles and tests against the Paper 26.3 API on Java 25.
+CI also compiles and tests against Paper's stable 26.3 API on Java 25.
 
 `paper-api` is a `provided` dependency. Paper supplies it at runtime, so it is not bundled in the release jar. JUnit is test-only.
 
 ## Test coverage
 
-The unit suite covers:
+The unit suite, 99 tests as of 2.1.0, covers:
 
-- tick-window summarization and nearest-rank percentiles
-- unfilled tick slots
-- Prometheus label escaping and build information
-- snapshot defensive copying
-- open and bearer-authenticated requests
+- tick-window summarization, nearest-rank percentiles, unfilled tick slots, and the tick histogram
+- the exposition format: label escaping, build information, family contiguity, and the pinned set of metric families
+- the HTTP server on real sockets: authentication, request limits, deadlines, stalled and dripping clients, the per-address cap, token rotation, and shutdown
+- the plugin lifecycle through `JavaPlugin.init`: enable, disable, re-enable, reload, rollback, and `/tickscope status`
+- the Folia player sampler, the bounded world scan and its cooldown, settings validation, collection health, and event counting
 
 The unit suite and CI build do not start a Minecraft server. Paper, Folia, and Canvas runtime
 compatibility should be verified separately when changing platform API calls.
@@ -39,6 +39,7 @@ New release work should branch from current `main`, which includes the 2.0 schem
 
 | Version | Paper | Highlights |
 |---|---|---|
+| [v2.1.0](https://github.com/gzimbric/TickScope/releases/tag/v2.1.0) | 1.18.2–26.3 | Tick-time histogram, chunk event counters, memory and buffer pools, file descriptors, server configuration gauges, command and kick counters, token rotation, a configurable connection cap, and fixes for re-enable, Folia reload, startup placeholders, cancelled chat, and the HTTP server. |
 | [v2.0.1](https://github.com/gzimbric/TickScope/releases/tag/v2.0.1) | 1.18.2–26.3 | Adds 26.3 compatibility listings and a Paper 26.3 API job; Paper 26.3 server builds are alpha and have not had a live runtime smoke test. |
 | [v2.0.0](https://github.com/gzimbric/TickScope/releases/tag/v2.0.0) | 1.18.2+ | Base-unit metrics, bounded world scans, cached scrapes, and Hangar publishing. |
 | [v1.5.0](https://github.com/gzimbric/TickScope/releases/tag/v1.5.0) | 1.18.2+ | Collection health, alert rules, filters, and Folia sampling fixes. |
@@ -65,13 +66,13 @@ The workflow:
 6. verifies existing published jar hashes on retries; and
 7. synchronizes the Modrinth and Hangar project pages.
 
-Release notes come from `CHANGELOG.md` on `main` rather than from the tag, so a note corrected after publication reaches a rerun. The predecessor used for the "full changelog" link and the featured/latest flags both follow tag ancestry and semantic version order, not publication order, so a 1.x maintenance release published after 2.0 does not displace it.
+Release notes come from `CHANGELOG.md` on `main` rather than from the tag. A note corrected after publication reaches the GitHub release and Modrinth on a rerun; Hangar's version description is written once, when the version is created. The predecessor used for the "full changelog" link and the featured/latest flags both follow tag ancestry and semantic version order, not publication order, so a 1.x maintenance release published after 2.0 does not displace it.
 
 Builds are reproducible: `project.build.outputTimestamp` in `pom.xml` pins archive entry timestamps, so rebuilding a tag reproduces the published jar byte for byte and a download can be checked against its `.sha256`. Reproduce with **Java 17**, the version the release workflow uses — a different JDK compiles to different bytes and will not match the published checksum. Publishing retries compare digests and stop rather than replacing a published jar with different bytes.
 
 The repository secrets `RELEASE_TOKEN`, `MODRINTH_TOKEN`, and `HANGAR_API_TOKEN` authenticate the three publishing destinations. The Hangar key needs `create_version` and `edit_page` permissions. A failed run can be retried from **Actions → release → Run workflow** with the existing tag; each destination verifies or reuses an existing version.
 
-Before tagging, update `pom.xml` (including `project.build.outputTimestamp`), user-facing release notes in `CHANGELOG.md`, compatibility data when necessary, and the release table above. Push the main branch and wait for CI before pushing the tag.
+Before tagging, update `pom.xml` (including `project.build.outputTimestamp`), user-facing release notes in `CHANGELOG.md`, compatibility data when necessary, the pinned release links in `.github/hangar-description.md` (the release workflow checks them when publishing the newest release), the stable 26.3 API pin in `build.yml` when Paper moves it, and the release table above. Push the main branch and wait for CI before pushing the tag.
 
 ## Project support
 

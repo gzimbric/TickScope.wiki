@@ -8,8 +8,7 @@
 Purpur works because it is Paper-compatible. Spigot, Bukkit, Velocity, and BungeeCord are not supported; see [Compatibility](Troubleshooting#compatibility).
 
 One jar covers every supported version. TickScope is built against the Paper 1.18.2 API and targets Java 17, then is tested on Java 17, 21, and 25.
-Minecraft 26.3 is listed for compatibility and checked against its Paper API. Paper 26.3
-server builds are currently alpha; runtime compatibility has not been smoke-tested.
+Minecraft 26.3 is supported; CI compiles and tests against Paper's stable 26.3 API on Java 25.
 
 ## Install the plugin
 
@@ -65,4 +64,4 @@ The combination above makes the endpoint reachable through Docker while publishi
 3. Put the new jar in `plugins/`.
 4. Start the server and run `/tickscope status`.
 
-Do not leave two TickScope jars in the plugin directory. Existing configuration files remain compatible across the current releases.
+Do not leave two TickScope jars in the plugin directory. Existing configuration files remain compatible across the current releases. The plugin never rewrites an existing `config.yml`, so keys added in later releases (`entity-types.chunks-per-tick`, `entity-types.allowlist`, `exclude-worlds`, `auth-tokens`, `max-connections-per-address`) take their defaults until you add them by hand; the reference file is in the jar and on the [Configuration](Configuration) page.

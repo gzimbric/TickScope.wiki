@@ -26,6 +26,10 @@ Invalid configuration is rejected on reload. If a new endpoint cannot bind, Tick
 
 Binding to `127.0.0.1` inside a container is the usual cause. Docker's port forward connects to the container's network address, not its loopback interface. Use `0.0.0.0` inside the container and restrict the publish address on the host.
 
+## Scrapes fail intermittently behind a reverse proxy
+
+Several scrapers that reach TickScope through one reverse proxy or NAT share one client address, and TickScope serves at most `max-connections-per-address` connections per address at once, 2 by default. A connection over the limit is closed without a response, and `mc_http_connections_rejected_total{reason="per_address"}` counts the refusals. Raise the limit, up to 12, or give each scraper its own address. A rising `reason="saturated"` count means stalled clients held every worker and queue slot; the per-connection deadline frees them within 15 seconds.
+
 ## An entity-type panel is empty
 
 `mc_world_entities_by_type` emits only types currently loaded. A missing series is not the same as a zero-valued series.
@@ -36,9 +40,13 @@ mc_world_entities_by_type{type="zombie"} or vector(0)
 
 A server with no loaded entity-containing chunks may emit no by-type series at all. The stable per-world count metrics remain available.
 
+## An entity-type allowlist exports nothing
+
+Allowlist entries are matched as lowercase registry keys without a namespace. `Zombie`, `minecraft:zombie`, and `zombie` all mean the same entity, and an entry that cannot be a registry name, such as one containing a space, rejects the reload with a warning naming the entry. Releases before 2.1.0 accepted the first two forms silently and matched nothing; upgrade, or write the lowercase key.
+
 ## Metrics look empty immediately after startup
 
-TickScope publishes a main snapshot when it enables, but the entity-by-type collector runs on its separate cadence. Allow at least one `entity-types.interval-ticks` period before comparing the full set of dynamic series.
+TickScope publishes a main snapshot when it enables, but the entity-by-type collector runs on its separate cadence. Allow at least one `entity-types.interval-ticks` period plus the scan itself before comparing the full set of dynamic series. `mc_tick_duration_seconds` is absent until Paper's five-second tick window holds samples, and `mc_tick_time_seconds` until the first tick has ended; `mc_tick_samples` says how many ticks the window holds.
 
 ## TPS is 20 but the server still feels slow
 
@@ -69,12 +77,20 @@ Regional metrics are sampled at online-player locations. They are absent when no
 
 Check the warning immediately following the command. Common causes are:
 
+- malformed YAML or a missing `config.yml`
+- a value of the wrong type, such as a quoted number (`port: "9101"`) or a quoted boolean
 - port outside 1–65535
-- path missing its leading slash
+- path missing its leading slash, starting with `//`, or containing `%`
 - path ending in a slash or containing a query/fragment
 - empty bind address or server ID
+- an `auth-token` of only spaces, an empty entry in `auth-tokens`, or more than 8 tokens in total
+- `entity-types.chunks-per-tick` outside 1–1,000 or `max-connections-per-address` outside 1–12
+- `exclude-worlds`, `entity-types.allowlist`, or `auth-tokens` not written as a YAML list of strings
+- an allowlist entry that cannot be a registry name
 - port already occupied
 - bind address unavailable on the host
+
+The warning names the offending key.
 
 The previous runtime configuration remains active unless both the new bind and rollback fail. A rollback failure disables the plugin rather than leaving a partially configured endpoint.
 

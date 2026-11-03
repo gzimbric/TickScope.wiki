@@ -6,12 +6,14 @@
 
 [Download the dashboard JSON](https://raw.githubusercontent.com/gzimbric/TickScope/main/assets/grafana/tickscope-dashboard.json), then in Grafana select **Dashboards → New → Import** and upload the file. Choose the Prometheus data source containing TickScope metrics when prompted.
 
-The dashboard covers tick performance, CPU, memory, garbage collection, worlds, players, events,
-and collection health. Its **Server** selector is populated from the `server` label and supports
+The dashboard covers tick performance, including histogram quantiles, the tick-time distribution,
+and the actual tick rate, CPU, memory, memory pools after collection, buffer pools, garbage
+collection, file descriptors, worlds, chunk churn and generation, players, events, rejected
+connections, and collection health. Its **Server** selector is populated from the `server` label and supports
 one backend or an entire Paper network. The [per-server overview](https://raw.githubusercontent.com/gzimbric/TickScope/main/assets/grafana/tickscope-per-server-dashboard.json)
 repeats a row for each backend. The [alert rule bundle](https://raw.githubusercontent.com/gzimbric/TickScope/main/assets/prometheus/tickscope-alerts.yml)
-covers exporter availability, collection freshness, tick health, heap pressure, and Folia sample
-coverage; configure Alertmanager separately to deliver notifications.
+holds nine rules covering exporter availability, collection freshness, tick health, heap pressure,
+file-descriptor headroom, and Folia sample coverage; configure Alertmanager separately to deliver notifications.
 
 ## Prometheus on the same host
 
@@ -68,22 +70,28 @@ This requires no inbound port forward. Alloy connects outward to the central met
 - Stat: `mc_players_online` and `mc_players_max`
 - Time series: `mc_tick_duration_seconds{statistic=~"avg|p95|p99"}`
 - Time series: `mc_tps{window="1m"}`
+- Time series: `histogram_quantile(0.99, sum by (le, server) (rate(mc_tick_time_seconds_bucket[5m])))`
+- Time series: `rate(mc_tick_time_seconds_count[1m])`, the actual tick rate, which is not capped at 20
 - Folia/Canvas time series: `mc_folia_region_tick_duration_seconds{window="15s",statistic="avg"}`
 - Folia/Canvas time series: `mc_folia_region_tps{window="1m",statistic="avg"}`
 - Bar chart: `topk(10, mc_world_entities_by_type)`
 - Time series by world: `mc_world_chunks`
+- Time series by world: `rate(mc_world_chunk_generations_total[5m])`
 - Time series: `mc_jvm_memory_used_bytes{area="heap"}`
+- Time series: `mc_jvm_memory_pool_collection_used_bytes{pool=~".*Old.*|ZHeap"}`, the live data left after the last collection
 - Time series: `rate(mc_jvm_gc_seconds_total[5m])`
 - Time series: `mc_process_cpu_load_ratio`
+- Gauge: `mc_process_open_fds / mc_process_max_fds`
 - Time series: `mc_collection_duration_seconds` and `mc_entity_collection_duration_seconds`
 
-Use the `world`, `window`, `statistic`, `gc`, and `event` labels in legends. The `server` label distinguishes multiple backend instances. Add a Grafana variable based on `label_values(mc_tickscope_info, server)` and include `server=~"$server"` in every panel query to avoid combining servers.
+Use the `world`, `window`, `statistic`, `gc`, `pool`, and `event` labels in legends. The `server` label distinguishes multiple backend instances. Add a Grafana variable based on `label_values(mc_tickscope_info, server)` and include `server=~"$server"` in every panel query to avoid combining servers.
 
 ## Diagnosing lag
 
-A p50 well below the mean with a high p99 indicates mostly fast ticks interrupted by occasional stalls. Investigate the stall rather than the average.
+A p50 well below the mean with a high p99 indicates mostly fast ticks interrupted by occasional stalls. Investigate the stall rather than the average. Over longer ranges, `histogram_quantile` on `mc_tick_time_seconds_bucket` gives the same picture at bucket resolution and can be summed across servers.
 
 - Rising `mc_world_chunks` can indicate exploration and chunk-generation pressure.
+- A rising `rate(mc_world_chunk_generations_total[5m])` is exploration or pregeneration pressure; chunk churn with a flat `mc_world_chunks` is players moving at the view-distance edge.
 - High `mc_world_entities_by_type` can reveal item or mob accumulation.
 - Increasing `rate(mc_jvm_gc_seconds_total[5m])` indicates garbage-collection pressure.
 - High collection-duration metrics reveal whether TickScope itself needs a slower cadence.
