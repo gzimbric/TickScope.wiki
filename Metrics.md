@@ -15,7 +15,7 @@ Metric names, labels, types, and meanings follow the project's [metric stability
 | Metric | Labels | Description |
 |---|---|---|
 | `mc_tick_duration_seconds` | `statistic` = avg, min, max, p50, p95, p99 | Duration of one server tick in seconds, exact over the current window. Absent until the window holds samples. |
-| `mc_tps` | `window` = 1m, 5m, 15m | Ticks per second, capped at 20. |
+| `mc_tps` | `window` = 1m, 5m, 15m | Ticks per second averaged over each window, as Paper reports it. It is not capped: it can read slightly above 20 after the server catches up, and it follows `/tick rate`. Absent until the first collection. |
 | `mc_tick_samples` | | Number of populated tick samples in the current window. |
 | `mc_tick_time_seconds` | histogram: `le` on the `_bucket` series | Cumulative histogram of every tick since server start, Paper only, fed by the end-of-tick event. Buckets at 5, 10, 20, 30, 40, 50, 75, 100, 150, 250, 500, 1000 and 2500 ms. `rate(mc_tick_time_seconds_count[1m])` is the uncapped tick rate. Absent until the first tick ends. |
 | `mc_folia_region_tps` | `window` = 5s, 15s, 1m, 5m, 15m; `statistic` = min, avg, max | TPS across player-active regional samples. |
@@ -64,9 +64,14 @@ Event semantics: `login` counts connections that passed `AsyncPlayerPreLoginEven
 | `mc_world_view_distance` | `world` | View distance per world in chunks. |
 | `mc_world_simulation_distance` | `world` | Simulation distance per world in chunks. |
 | `mc_world_entities_by_type` | `world`, `type` | Entities broken down by stable Minecraft registry type. |
-| `mc_world_chunk_loads_total` | `world` | Chunks loaded per world since server start. |
-| `mc_world_chunk_unloads_total` | `world` | Chunks unloaded per world since server start. |
-| `mc_world_chunk_generations_total` | `world` | Chunks generated for the first time per world since server start. |
+| `mc_world_chunk_loads_total` | `world` | Chunks loaded per world since the world was loaded. |
+| `mc_world_chunk_unloads_total` | `world` | Chunks unloaded per world since the world was loaded. |
+| `mc_world_chunk_generations_total` | `world` | Chunks generated for the first time per world since the world was loaded. |
+
+Every series in this table follows `per-world`, except `mc_world_entities_by_type`, which
+follows `entity-types.enabled`; all of them honour `exclude-worlds`. The three chunk counters
+exist for each loaded world from zero and are dropped when the world unloads, so a server that
+creates a world per match does not accumulate series; a name that loads again starts from zero.
 
 Chunk and player counts and the distances come from server counters and configuration. Entity
 totals, tile-entity totals, and the by-type breakdown scan loaded chunks on Paper. The scan
@@ -127,7 +132,7 @@ The label-less zero from `vector(0)` is used only while the real series is absen
 | Metric | Labels | Description |
 |---|---|---|
 | `mc_collection_duration_seconds` | | Time taken by the last scheduled snapshot collection. |
-| `mc_entity_collection_duration_seconds` | | Time taken by the last entity-by-type scan. |
+| `mc_entity_collection_duration_seconds` | | Time taken by the last world scan: entity and tile-entity totals and the entity-type breakdown. Absent where no scan runs, which is on Folia and when `per-world` and `entity-types.enabled` are both off. |
 | `mc_collection_enabled` | `stage` = main, world, players | Whether each collection stage is enabled. |
 | `mc_collection_last_success_timestamp_seconds` | `stage` | Last successful collection time for each stage. |
 | `mc_collection_failures_total` | `stage` | Failed collections or incomplete Folia player batches since the last configuration activation. |

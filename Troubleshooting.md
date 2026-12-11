@@ -46,11 +46,11 @@ Allowlist entries are matched as lowercase registry keys without a namespace. `Z
 
 ## Metrics look empty immediately after startup
 
-TickScope publishes a main snapshot when it enables, but the entity-by-type collector runs on its separate cadence. Allow at least one `entity-types.interval-ticks` period plus the scan itself before comparing the full set of dynamic series. `mc_tick_duration_seconds` is absent until Paper's five-second tick window holds samples, and `mc_tick_time_seconds` until the first tick has ended; `mc_tick_samples` says how many ticks the window holds.
+TickScope publishes a main snapshot when it enables, but the entity-by-type collector runs on its separate cadence. The first world scan starts two seconds after the plugin enables and later ones follow `entity-types.interval-ticks`, so allow a few seconds plus the scan itself before comparing the full set of dynamic series. `mc_tick_duration_seconds` is absent until Paper's five-second tick window holds samples, and `mc_tick_time_seconds` until the first tick has ended; `mc_tick_samples` says how many ticks the window holds.
 
 ## TPS is 20 but the server still feels slow
 
-TPS is capped at 20 and cannot show headroom. Inspect `mc_tick_duration_seconds`, especially p95 and p99. A 0.05-second tick consumes the entire tick budget.
+The server does not tick faster than its target rate, so TPS sits at about 20 on a healthy server and cannot show headroom. Inspect `mc_tick_duration_seconds`, especially p95 and p99. A 0.05-second tick consumes the entire tick budget.
 
 On Folia/Canvas, inspect `mc_folia_region_tick_duration_seconds` for the affected player-active region instead. It is an average regional tick time, not a global percentile.
 

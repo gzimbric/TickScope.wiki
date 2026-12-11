@@ -71,7 +71,7 @@ This requires no inbound port forward. Alloy connects outward to the central met
 - Time series: `mc_tick_duration_seconds{statistic=~"avg|p95|p99"}`
 - Time series: `mc_tps{window="1m"}`
 - Time series: `histogram_quantile(0.99, sum by (le, server) (rate(mc_tick_time_seconds_bucket[5m])))`
-- Time series: `rate(mc_tick_time_seconds_count[1m])`, the actual tick rate, which is not capped at 20
+- Time series: `rate(mc_tick_time_seconds_count[1m])`, the actual tick rate over the last minute rather than Paper's rolling average
 - Folia/Canvas time series: `mc_folia_region_tick_duration_seconds{window="15s",statistic="avg"}`
 - Folia/Canvas time series: `mc_folia_region_tps{window="1m",statistic="avg"}`
 - Bar chart: `topk(10, mc_world_entities_by_type)`

@@ -35,15 +35,17 @@ exclude-worlds: []
 | `auth-token` | empty | Bearer token required on every request. Empty disables authentication; a token of only spaces is rejected. |
 | `auth-tokens` | empty | Further tokens accepted beside `auth-token`, up to 8 in total, so a token can be rotated without a failed scrape in between. Token changes apply in place without restarting the listener. |
 | `max-connections-per-address` | `2` | Connections served at the same time per client address, from 1 through 12; further ones are closed without a response. Raise it when several scrapers share a reverse proxy or NAT address. |
-| `collection-interval-ticks` | `100` | Main collection interval. Values below 20 are raised to 20. |
-| `per-world` | `true` | Emit per-world entity, tile entity, chunk, and player metrics. |
+| `collection-interval-ticks` | `100` | Main collection interval. Values below 20 are raised to 20 and values above 72,000 (one hour) are lowered to it, with a warning in the log. |
+| `per-world` | `true` | Emit the per-world series: entities, tile entities, loaded chunks, players, view and simulation distance, and the chunk load, unload and generation counters. The entity-type breakdown has its own switch, `entity-types.enabled`. |
 | `entity-types.enabled` | `true` | Emit entity counts broken down by registry type on Paper. This collector is always disabled on Folia. |
-| `entity-types.interval-ticks` | `600` | Idle ticks between the end of one world scan and the start of the next. A scan takes about one tick per `chunks-per-tick` loaded chunks, so the time between two samples is the sum. Values below 100 are raised to 100. |
+| `entity-types.interval-ticks` | `600` | Idle ticks between the end of one world scan and the start of the next. A scan takes about one tick per `chunks-per-tick` loaded chunks, so the time between two samples is the sum. Values below 100 are raised to 100 and values above 1,728,000 (one day) are lowered to it. |
 | `entity-types.chunks-per-tick` | `32` | Maximum loaded chunks inspected per Paper tick during a world scan; valid range 1–1,000. |
 | `entity-types.allowlist` | empty | Registry names exported in the entity-type breakdown, such as `zombie` or `item_frame`; `Zombie` and `minecraft:zombie` are accepted and mean the same. Empty includes all types. |
 | `exclude-worlds` | empty | Exact world names omitted from per-world metrics and scans. |
 
 Minecraft normally runs at 20 ticks per second, so 100 ticks is approximately 5 seconds and 600 ticks is approximately 30 seconds.
+
+The file has to mean what it says. A value of the wrong type, `entity-types` written as anything but a section, or a top-level key set twice (YAML would silently keep the last one) rejects the file, and `/tickscope reload` then keeps the running configuration. A key TickScope does not know, such as a misspelt `auth_token` or a setting indented under the wrong section, is ignored with a warning in the log that names it. Messages about a rejected file never repeat a token.
 
 If logs also go to Loki, making `server-id` equal to the Loki `host` label makes cross-navigation in Grafana straightforward.
 

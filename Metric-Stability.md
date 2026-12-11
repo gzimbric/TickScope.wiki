@@ -53,10 +53,11 @@ cancelling chat plugin.
 
 ## Counter lifetime
 
-Player-event, chunk-event, and rejected-connection counters, and the `mc_tick_time_seconds`
-histogram, remain monotonic for the life of the Minecraft server process and reset when the
-process restarts. Neither `/tickscope reload` nor disabling and re-enabling the plugin resets
-them. The `mc_collection_failures_total` counter resets when configuration is reactivated by a
+Player-event and rejected-connection counters, and the `mc_tick_time_seconds` histogram,
+remain monotonic for the life of the Minecraft server process and reset when the process
+restarts. Neither `/tickscope reload` nor disabling and re-enabling the plugin resets them.
+The `mc_world_chunk_*_total` counters live as long as their world is loaded: they start at
+zero when a world loads and are dropped when it unloads. The `mc_collection_failures_total` counter resets when configuration is reactivated by a
 reload.
 
 Use `rate()` or `increase()` with process restarts in mind. Prometheus automatically handles an ordinary counter reset when calculating those functions.
